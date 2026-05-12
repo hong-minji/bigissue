@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>빅이슈코리아 후원 모금</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-light: #1a1a1a;
+      --border: #2a2a2a;
+      --text: #ffffff;
+      --text-secondary: #a8a8a8;
+      --text-muted: #666;
+      --accent: #e63946;
+      --accent-light: #ff5a67;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --purple: #8b5cf6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow: hidden;
+    }
+
+    .presentation {
+      position: relative;
+      width: 100vw; height: 100vh;
+      background:
+        radial-gradient(circle at 10% 15%, rgba(230,57,70,.10), transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(230,57,70,.07), transparent 45%),
+        linear-gradient(160deg, #0d0d0d 0%, #090909 50%, #050505 100%);
+    }
+
+    .sections-bar {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; gap: 6px; justify-content: center; align-items: center;
+      padding: 12px 16px;
+      background: rgba(10,10,10,0.92); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px); z-index: 30;
+    }
+    .section-chip {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-secondary); padding: 7px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; white-space: nowrap;
+    }
+    .section-chip:hover { color: var(--text); border-color: var(--accent); }
+    .section-chip.active {
+      color: var(--text); background: rgba(230,57,70,.22);
+      border-color: var(--accent); box-shadow: 0 0 0 1px rgba(230,57,70,.35) inset;
+    }
+
+    .slides-wrap { width: 100%; height: 100%; padding-top: 58px; padding-bottom: 80px; }
+
+    .slide {
+      width: 100%; height: 100%; display: none;
+      padding: 60px 120px; overflow: auto; position: relative;
+    }
+    .slide.active {
+      display: flex; flex-direction: column; gap: 28px;
+      animation: fadeIn .35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cover { justify-content: center; align-items: flex-start; }
+    .cover-title { font-size: 76px; line-height: 1.05; letter-spacing: -.03em; max-width: 1200px; font-weight: 900; }
+    .cover-subtitle { color: var(--accent); font-size: 32px; font-weight: 700; }
+    .cover-presenter { color: var(--text-secondary); font-size: 22px; }
+
+    .slide-title { font-size: 48px; line-height: 1.15; letter-spacing: -.02em; font-weight: 800; }
+    .slide-subtitle { color: var(--text-secondary); font-size: 22px; line-height: 1.5; max-width: 1100px; }
+
+    .slide--section {
+      align-items: center; justify-content: center; text-align: center;
+      background:
+        radial-gradient(circle at 15% 30%, rgba(230,57,70,.25), transparent 42%),
+        radial-gradient(circle at 85% 70%, rgba(230,57,70,.20), transparent 45%);
+    }
+    .section-number { font-size: 110px; font-weight: 900; color: rgba(230,57,70,.9); text-shadow: 0 0 32px rgba(230,57,70,.4); letter-spacing: -.03em; }
+    .section-divider-title { font-size: 64px; letter-spacing: -.03em; font-weight: 900; }
+    .section-divider-desc { font-size: 24px; color: var(--text-secondary); max-width: 880px; }
+
+    .slide--demo {
+      justify-content: center; align-items: center; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .slide--demo::before {
+      content: ''; position: absolute; inset: 40px; border-radius: 26px;
+      border: 1px solid rgba(230,57,70,.55);
+      box-shadow: 0 0 40px rgba(230,57,70,.22), inset 0 0 35px rgba(230,57,70,.14);
+      animation: pulseBorder 3.2s ease-in-out infinite; pointer-events: none;
+    }
+    @keyframes pulseBorder {
+      0%,100% { opacity: .55; transform: scale(1); }
+      50% { opacity: .95; transform: scale(1.01); }
+    }
+    .demo-emoji { font-size: 110px; filter: drop-shadow(0 0 18px rgba(230,57,70,.5)); }
+    .demo-title { font-size: 64px; line-height: 1.1; letter-spacing: -.03em; font-weight: 900; }
+    .demo-desc { font-size: 28px; line-height: 1.5; color: #ffe1e4; max-width: 1020px; }
+
+    .grid { display: grid; gap: 20px; }
+    .grid--2 { grid-template-columns: repeat(2, 1fr); }
+    .grid--3 { grid-template-columns: repeat(3, 1fr); }
+    .grid--4 { grid-template-columns: repeat(4, 1fr); }
+
+    .card {
+      background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border: 1px solid var(--border); border-radius: 18px; padding: 26px;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    .card:hover { border-color: rgba(230,57,70,.4); }
+    .card-title { font-size: 24px; margin-bottom: 12px; line-height: 1.3; font-weight: 700; }
+    .card-desc { color: var(--text-secondary); font-size: 17px; line-height: 1.65; }
+
+    .stat-card {
+      background: linear-gradient(160deg, rgba(230,57,70,.14), rgba(230,57,70,.04));
+      border: 1px solid rgba(230,57,70,.35);
+      border-radius: 22px; padding: 36px 28px; text-align: center;
+    }
+    .stat-number { font-size: 72px; font-weight: 900; color: var(--accent-light); letter-spacing: -.03em; line-height: 1; }
+    .stat-unit { font-size: 22px; color: var(--accent-light); font-weight: 700; margin-left: 4px; }
+    .stat-label { font-size: 18px; color: #ffd9dd; margin-top: 14px; line-height: 1.5; }
+
+    .highlight-box {
+      background: linear-gradient(120deg, rgba(230,57,70,.22), rgba(230,57,70,.08));
+      border: 1px solid rgba(230,57,70,.5); border-radius: 20px; padding: 28px 32px;
+    }
+    .highlight-box .text { font-size: 22px; line-height: 1.6; color: #ffe5e8; font-weight: 500; }
+    .highlight-box .text strong { color: #fff; font-weight: 800; }
+
+    .flow { display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap; }
+    .flow-item {
+      flex: 1; min-width: 140px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; display: flex; flex-direction: column;
+      justify-content: center; text-align: center;
+    }
+    .flow-label { font-size: 20px; line-height: 1.4; font-weight: 700; }
+    .flow-arrow { align-self: center; font-size: 32px; color: var(--accent); padding: 0 4px; }
+
+    .kicker {
+      display: inline-flex; width: fit-content; padding: 6px 14px; border-radius: 999px;
+      border: 1px solid rgba(230,57,70,.55); color: #ffd9dd;
+      background: rgba(230,57,70,.18); font-size: 13px; font-weight: 700; letter-spacing: .03em;
+    }
+
+    .mini-note { color: var(--text-muted); font-size: 16px; line-height: 1.6; }
+
+    .list { padding-left: 26px; display: flex; flex-direction: column; gap: 12px; }
+    .list li { font-size: 20px; line-height: 1.6; color: var(--text); }
+    .list li::marker { color: var(--accent); }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .step { border: 1px solid var(--border); border-radius: 18px; background: var(--surface); padding: 24px; }
+    .step-no {
+      display: inline-flex; width: 38px; height: 38px; border-radius: 50%;
+      align-items: center; justify-content: center;
+      background: rgba(230,57,70,.28); color: var(--accent-light); font-weight: 800; margin-bottom: 12px; font-size: 16px;
+    }
+    .step-title { font-size: 22px; margin-bottom: 8px; line-height: 1.35; font-weight: 700; }
+    .step-desc { color: var(--text-secondary); font-size: 17px; line-height: 1.6; }
+
+    .puzzle-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .puzzle-piece {
+      padding: 18px 22px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 22px; font-weight: 700;
+    }
+    .puzzle-plus, .puzzle-eq { font-size: 32px; color: var(--accent); font-weight: 800; }
+
+    /* Cover hero image */
+    .cover-hero {
+      position: absolute; right: -40px; top: 50%; transform: translateY(-50%);
+      width: 520px; height: 520px; border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(230,57,70,.45), transparent 60%),
+        radial-gradient(circle at 70% 70%, rgba(230,57,70,.25), transparent 65%);
+      filter: blur(2px);
+      opacity: .9;
+      pointer-events: none;
+    }
+    .cover-magazine {
+      position: absolute; right: 120px; top: 50%; transform: translateY(-50%) rotate(-7deg);
+      width: 340px; aspect-ratio: 3/4;
+      background: linear-gradient(160deg, #e63946, #b91c2c);
+      border-radius: 14px;
+      box-shadow: 0 30px 80px rgba(230,57,70,.45), 0 10px 30px rgba(0,0,0,.6);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 24px;
+    }
+    .cover-magazine::before {
+      content: 'THE BIG ISSUE';
+      color: #fff; font-size: 28px; font-weight: 900; letter-spacing: .02em;
+    }
+    .cover-magazine::after {
+      content: 'KOREA · 2026';
+      color: rgba(255,255,255,.85); font-size: 14px; font-weight: 600; letter-spacing: .15em;
+    }
+
+    .vest-emoji {
+      font-size: 180px; line-height: 1;
+      filter: drop-shadow(0 12px 40px rgba(230,57,70,.5));
+    }
+
+    .price-tag {
+      display: inline-flex; flex-direction: column; align-items: center;
+      padding: 22px 30px; border-radius: 18px;
+      background: linear-gradient(160deg, rgba(230,57,70,.22), rgba(230,57,70,.06));
+      border: 1px solid rgba(230,57,70,.45);
+    }
+    .price-tag .num { font-size: 56px; font-weight: 900; color: var(--accent-light); line-height: 1; }
+    .price-tag .lbl { font-size: 15px; color: #ffd9dd; margin-top: 6px; font-weight: 600; }
+
+    .bottom-controls {
+      position: fixed; bottom: 14px; left: 0; right: 0;
+      display: flex; justify-content: center; align-items: center; gap: 16px;
+      z-index: 40; pointer-events: none;
+    }
+    .nav-btn, .slide-counter { pointer-events: auto; }
+    .nav-btn {
+      width: 50px; height: 50px; border-radius: 50%;
+      border: 1px solid var(--border); background: rgba(20,20,20,.85);
+      color: var(--text); font-size: 26px; cursor: pointer; transition: .2s;
+    }
+    .nav-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .slide-counter {
+      border: 1px solid var(--border); background: rgba(20,20,20,.85);
+      padding: 8px 18px; border-radius: 999px; color: var(--text-secondary);
+      font-size: 16px; min-width: 110px; text-align: center;
+    }
+    .progress-track { position: fixed; left: 0; right: 0; bottom: 0; height: 5px; background: #111; z-index: 45; }
+    .progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #b91c2c, #e63946 60%, #ff7782);
+      box-shadow: 0 0 18px rgba(230,57,70,.6); transition: width .24s ease;
+    }
+
+    @keyframes spotlightGlow {
+      0% { box-shadow: 0 0 0 rgba(230,57,70,0); transform: scale(1); }
+      40% { box-shadow: 0 0 32px rgba(230,57,70,0.6), inset 0 0 16px rgba(230,57,70,0.15); transform: scale(1.03); }
+      100% { box-shadow: 0 0 0 rgba(230,57,70,0); transform: scale(1); }
+    }
+    .spotlight {
+      animation: spotlightGlow 1.5s ease;
+      border-radius: 12px;
+      position: relative; z-index: 10;
+    }
+
+    .pen-overlay {
+      position: fixed; inset: 0; z-index: 100; pointer-events: none;
+    }
+
+    @media (max-width: 1400px) {
+      .slide { padding: 50px 60px; }
+      .cover-title { font-size: 60px; }
+      .slide-title { font-size: 40px; }
+      .grid--3, .steps { grid-template-columns: repeat(2, 1fr); }
+      .cover-magazine { width: 260px; right: 60px; }
+      .stat-number { font-size: 58px; }
+    }
+    @media (max-width: 980px) {
+      .slide { padding: 40px 24px 70px; }
+      .grid--2, .grid--3, .grid--4, .steps { grid-template-columns: 1fr; }
+      .cover-title { font-size: 44px; }
+      .slide-title { font-size: 34px; }
+      .sections-bar { justify-content: flex-start; overflow-x: auto; padding: 8px; }
+      .cover-magazine, .cover-hero { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation">
+
+    <div class="sections-bar" id="sectionsBar">
+      <button class="section-chip" data-slide="1">시작</button>
+      <button class="section-chip" data-slide="2">빅이슈란?</button>
+      <button class="section-chip" data-slide="5">작동 원리</button>
+      <button class="section-chip" data-slide="8">2026 후원</button>
+      <button class="section-chip" data-slide="11">함께하기</button>
+    </div>
+
+    <div class="slides-wrap">
+
+      <!-- Slide 1: Cover -->
+      <div class="slide cover active" id="slide1">
+        <p class="kicker">2026 후원 캠페인 · The Big Issue Korea</p>
+        <h1 class="cover-title">변화는<br><span style="color:var(--accent);">집</span>으로부터 시작된다</h1>
+        <p class="cover-subtitle">빅이슈코리아 후원 모금</p>
+        <p class="cover-presenter">기분 좋은 응원, 마음 따뜻한 실천</p>
+        <div class="cover-hero"></div>
+        <div class="cover-magazine"></div>
+      </div>
+
+      <!-- Slide 2: Section 1 -->
+      <div class="slide slide--section" id="slide2">
+        <p class="section-number">01</p>
+        <h2 class="section-divider-title">빅이슈를 아시나요?</h2>
+        <p class="section-divider-desc">거리에서 만나는 빨간 조끼, 그 안에 담긴 자립의 이야기</p>
+      </div>
+
+      <!-- Slide 3: What is Big Issue -->
+      <div class="slide" id="slide3">
+        <p class="kicker">WHAT IS BIG ISSUE</p>
+        <h2 class="slide-title">잡지를 파는 것이 아니라, <span style="color:var(--accent);">기회</span>를 파는 일</h2>
+        <p class="slide-subtitle">홈리스에게 일자리를, 시민에게는 매거진을. 자선이 아닌 <strong>자립</strong>을 돕는 사회적기업입니다.</p>
+        <div class="grid grid--3">
+          <div class="card" style="text-align:center;">
+            <p style="font-size:48px;margin-bottom:10px;">📕</p>
+            <h3 class="card-title">라이프스타일 매거진</h3>
+            <p class="card-desc">문화·예술·사회 이슈를 다루는 격주간 잡지. 셀럽·아티스트의 재능기부 화보 수록.</p>
+          </div>
+          <div class="card" style="text-align:center;">
+            <p style="font-size:48px;margin-bottom:10px;">🦺</p>
+            <h3 class="card-title">빨간 조끼의 빅판</h3>
+            <p class="card-desc">홈리스 판매원이 거리에서 직접 판매. 판매가 곧 일자리, 일자리가 곧 자립의 시작입니다.</p>
+          </div>
+          <div class="card" style="text-align:center;">
+            <p style="font-size:48px;margin-bottom:10px;">🏠</p>
+            <h3 class="card-title">자립의 사다리</h3>
+            <p class="card-desc">판매 → 저축 → 임대주택 입주 → 자립. 거리에서 집까지, 단계별 지원 체계.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Global → Korea timeline -->
+      <div class="slide" id="slide4">
+        <p class="kicker">FROM LONDON TO SEOUL</p>
+        <h2 class="slide-title">35년의 역사, 16년의 한국</h2>
+        <div class="flow">
+          <div class="flow-item" style="background:linear-gradient(160deg, rgba(230,57,70,.18), rgba(20,20,20,.92)); border-color:rgba(230,57,70,.4);">
+            <p style="font-size:14px;color:#ffd9dd;font-weight:700;letter-spacing:.1em;">1991 · 런던</p>
+            <p class="flow-label" style="margin-top:6px;">The Big Issue 창간</p>
+            <p style="font-size:14px;color:var(--text-secondary);margin-top:6px;">고든 로딕 · 존 버드</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-item">
+            <p style="font-size:14px;color:var(--text-secondary);font-weight:700;letter-spacing:.1em;">10여 개국</p>
+            <p class="flow-label" style="margin-top:6px;">글로벌 사회적기업</p>
+            <p style="font-size:14px;color:var(--text-secondary);margin-top:6px;">"Helping people help themselves"</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-item" style="background:linear-gradient(160deg, rgba(230,57,70,.22), rgba(20,20,20,.92)); border-color:rgba(230,57,70,.5);">
+            <p style="font-size:14px;color:#ffd9dd;font-weight:700;letter-spacing:.1em;">2010.07 · 서울</p>
+            <p class="flow-label" style="margin-top:6px;">빅이슈코리아 창간</p>
+            <p style="font-size:14px;color:#ffd9dd;margin-top:6px;">사단법인 · 사회적기업</p>
+          </div>
+        </div>
+        <div class="highlight-box">
+          <p class="text">"자선은 사람을 가난에서 꺼낼 수 없다. <strong>일자리만이 가능하다.</strong>"<br>
+          <span style="font-size:16px;color:#ffd9dd;">— 존 버드, 빅이슈 창립자</span></p>
+        </div>
+      </div>
+
+      <!-- Slide 5: Section 2 -->
+      <div class="slide slide--section" id="slide5">
+        <p class="section-number">02</p>
+        <h2 class="section-divider-title">어떻게 작동하는가</h2>
+        <p class="section-divider-desc">한 권의 잡지가 한 사람의 자립으로 이어지는 구조</p>
+      </div>
+
+      <!-- Slide 6: Sales system -->
+      <div class="slide" id="slide6">
+        <p class="kicker">HOW IT WORKS</p>
+        <h2 class="slide-title">한 권 <span style="color:var(--accent);">12,000원</span>, 그 절반은 빅판에게</h2>
+        <p class="slide-subtitle">판매 수익의 50%가 곧바로 판매원의 자립 준비금이 됩니다.</p>
+        <div class="puzzle-row" style="justify-content:center;margin-top:10px;">
+          <div class="price-tag">
+            <span class="num">12,000<span style="font-size:24px;">원</span></span>
+            <span class="lbl">잡지 한 권</span>
+          </div>
+          <div class="puzzle-eq">=</div>
+          <div class="price-tag" style="background: linear-gradient(160deg, rgba(34,197,94,.22), rgba(34,197,94,.06)); border-color: rgba(34,197,94,.5);">
+            <span class="num" style="color:#86efac;">6,000<span style="font-size:24px;">원</span></span>
+            <span class="lbl" style="color:#d4f5dd;">빅판 자립 준비금</span>
+          </div>
+          <div class="puzzle-plus">+</div>
+          <div class="price-tag">
+            <span class="num">6,000<span style="font-size:24px;">원</span></span>
+            <span class="lbl">잡지 제작·운영비</span>
+          </div>
+        </div>
+        <div class="grid grid--3" style="margin-top:10px;">
+          <div class="card">
+            <h3 class="card-title">📍 지정 판매처</h3>
+            <p class="card-desc">서울 주요 지하철역·거리에서 빅판이 직접 판매합니다.</p>
+          </div>
+          <div class="card">
+            <h3 class="card-title">🏘 임대주택 연계</h3>
+            <p class="card-desc">판매원 활동을 이어가면 임대주택 입주 자격 단계로 연결됩니다.</p>
+          </div>
+          <div class="card">
+            <h3 class="card-title">💼 직업훈련</h3>
+            <p class="card-desc">빅카페·취업교육 등 다음 단계로의 진입을 함께 준비합니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 7: Impact stats -->
+      <div class="slide" id="slide7">
+        <p class="kicker">15년의 누적 성과</p>
+        <h2 class="slide-title">숫자로 보는 빅이슈코리아</h2>
+        <div class="grid grid--3">
+          <div class="stat-card">
+            <p class="stat-number">602<span class="stat-unit">명+</span></p>
+            <p class="stat-label">일 경험 서비스를 받은<br>홈리스 판매원</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-number">237<span class="stat-unit">만 부+</span></p>
+            <p class="stat-label">시민의 손에 닿은<br>빅이슈 매거진</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-number">56<span class="stat-unit">억 원+</span></p>
+            <p class="stat-label">판매원에게 직접 지급된<br>순수익 누적</p>
+          </div>
+        </div>
+        <div class="highlight-box">
+          <p class="text">매거진 한 권의 판매는 <strong>한 사람의 하루</strong>가 되고, 그 하루들이 모여 <strong>한 채의 집</strong>이 됩니다.</p>
+        </div>
+      </div>
+
+      <!-- Slide 8: Section 3 -->
+      <div class="slide slide--section" id="slide8">
+        <p class="section-number">03</p>
+        <h2 class="section-divider-title">2026 후원 캠페인</h2>
+        <p class="section-divider-desc">다시 일어서는 홈리스의 곁에, 함께해 주세요</p>
+      </div>
+
+      <!-- Slide 9: Campaign message -->
+      <div class="slide" id="slide9">
+        <p class="kicker">CAMPAIGN MESSAGE</p>
+        <h2 class="slide-title">변화는 <span style="color:var(--accent);">집</span>으로부터 시작된다</h2>
+        <p class="slide-subtitle">안정적인 주거가 있어야 일을 시작할 수 있고, 일이 있어야 다시 일어설 수 있습니다. 2026년, 빅이슈코리아가 <strong>홈</strong>이라는 출발점을 함께 만듭니다.</p>
+        <div class="grid grid--2">
+          <div class="card" style="background: linear-gradient(160deg, rgba(230,57,70,.18), rgba(230,57,70,.04)); border-color: rgba(230,57,70,.45);">
+            <p style="font-size:14px;color:#ffd9dd;letter-spacing:.1em;font-weight:700;margin-bottom:8px;">캠페인 슬로건</p>
+            <h3 style="font-size:28px;line-height:1.4;font-weight:800;">"기분 좋은 응원,<br>돈으로 살 수 없는 감동,<br>마음 따뜻한 실천"</h3>
+          </div>
+          <div class="card">
+            <p style="font-size:14px;color:var(--accent-light);letter-spacing:.1em;font-weight:700;margin-bottom:10px;">2026 목표</p>
+            <ul class="list">
+              <li><strong>잡지 제작비 모금</strong> — 2026 빅이슈 발행 지속</li>
+              <li><strong>판매원 일자리 유지</strong> — 안정적 일 경험 제공</li>
+              <li><strong>주거 사다리 확장</strong> — 임시주거지·자활장려비</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 10: Where the money goes -->
+      <div class="slide" id="slide10">
+        <p class="kicker">WHERE YOUR DONATION GOES</p>
+        <h2 class="slide-title">당신의 후원금은 이렇게 쓰입니다</h2>
+        <div class="grid grid--4">
+          <div class="card" style="text-align:center;">
+            <p style="font-size:50px;margin-bottom:12px;">🛠</p>
+            <h3 class="card-title" style="font-size:20px;">일 경험 서비스</h3>
+            <p class="card-desc">주거취약계층 판매원에게 일거리와 현장 훈련을 제공합니다.</p>
+          </div>
+          <div class="card" style="text-align:center;">
+            <p style="font-size:50px;margin-bottom:12px;">🏠</p>
+            <h3 class="card-title" style="font-size:20px;">주거 지원</h3>
+            <p class="card-desc">임시주거지 운영과 자활장려 주거비 지원에 사용됩니다.</p>
+          </div>
+          <div class="card" style="text-align:center;">
+            <p style="font-size:50px;margin-bottom:12px;">💚</p>
+            <h3 class="card-title" style="font-size:20px;">자립 지원</h3>
+            <p class="card-desc">심리치유·건강관리·취업교육으로 다음 단계를 준비합니다.</p>
+          </div>
+          <div class="card" style="text-align:center;">
+            <p style="font-size:50px;margin-bottom:12px;">⚽</p>
+            <h3 class="card-title" style="font-size:20px;">인식 개선</h3>
+            <p class="card-desc">홈리스월드컵·아웃리치 활동으로 사회적 시선을 바꿉니다.</p>
+          </div>
+        </div>
+        <div class="highlight-box">
+          <p class="text">빅이슈코리아는 <strong>공익법인</strong>으로, 후원금은 <strong>기부금영수증 발행</strong>이 가능합니다.</p>
+        </div>
+      </div>
+
+      <!-- Slide 11: How to donate -->
+      <div class="slide" id="slide11">
+        <p class="kicker">HOW TO PARTICIPATE</p>
+        <h2 class="slide-title">함께하는 <span style="color:var(--accent);">세 가지</span> 방법</h2>
+        <div class="steps">
+          <article class="step">
+            <span class="step-no">1</span>
+            <h3 class="step-title">잡지 구매</h3>
+            <p class="step-desc">거리에서 빨간 조끼의 빅판을 만나면 <strong>12,000원</strong>으로 한 권. 절반이 그 자리에서 자립 준비금이 됩니다.</p>
+          </article>
+          <article class="step">
+            <span class="step-no">2</span>
+            <h3 class="step-title">정기 후원</h3>
+            <p class="step-desc">캠페인 페이지 <strong>bigissue.campaignus.me</strong> 또는 donus.org를 통해 매월 정기 기부가 가능합니다.</p>
+          </article>
+          <article class="step">
+            <span class="step-no">3</span>
+            <h3 class="step-title">SNS · 자원봉사</h3>
+            <p class="step-desc">캠페인 공유, 빅판 응원, 자원봉사 참여로 함께할 수 있습니다.<br>문의: <strong>02-2069-1125</strong> · happy@bigissue.kr</p>
+          </article>
+        </div>
+        <p class="mini-note">※ 공익법인 사단법인 빅이슈코리아 · 기부금영수증 발행 가능 · 운영 16년차의 검증된 사회적기업</p>
+      </div>
+
+      <!-- Slide 12: Call to action -->
+      <div class="slide slide--demo" id="slide12">
+        <p class="demo-emoji">🦺</p>
+        <h2 class="demo-title">한 권이, 한 사람을,<br>한 채의 집으로 잇습니다</h2>
+        <p class="demo-desc">2026년의 변화는, 당신의 응원에서 시작됩니다.<br><strong style="color:#fff;">빅이슈코리아 후원 캠페인에 함께해 주세요.</strong></p>
+        <p class="kicker" style="margin-top:14px;">bigissue.kr · bigissue.campaignus.me</p>
+      </div>
+
+    </div>
+
+    <div class="bottom-controls">
+      <button class="nav-btn" id="prevBtn" aria-label="이전">&#8592;</button>
+      <div class="slide-counter" id="slideCounter">1 / 12</div>
+      <button class="nav-btn" id="nextBtn" aria-label="다음">&#8594;</button>
+    </div>
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+  </div>
+  <canvas id="pen-overlay" class="pen-overlay"></canvas>
+
+  <script>
+    (function(){
+      var total = 12;
+      var sectionStarts = [1, 2, 5, 8, 11];
+      var chips = Array.from(document.querySelectorAll('.section-chip'));
+      var counter = document.getElementById('slideCounter');
+      var bar = document.getElementById('progressBar');
+      var cur = 1;
+      var bc = null;
+
+      var penOverlay = document.getElementById('pen-overlay');
+      var penOvCtx = penOverlay.getContext('2d');
+      function initPenOverlay() {
+        penOverlay.width = window.innerWidth;
+        penOverlay.height = window.innerHeight;
+        penOvCtx.strokeStyle = '#ff4444';
+        penOvCtx.lineWidth = 4;
+        penOvCtx.lineCap = 'round';
+        penOvCtx.lineJoin = 'round';
+      }
+      initPenOverlay();
+      window.addEventListener('resize', initPenOverlay);
+
+      if ('BroadcastChannel' in window) {
+        bc = new BroadcastChannel('presentation-sync');
+        bc.onmessage = function(event) {
+          var data = event.data || {};
+          if (data.type === 'slideChange' && Number.isInteger(data.slide)) {
+            if (data.slide !== cur) goToSlide(data.slide, true, false);
+          }
+          if (data.type === 'elementHighlight' && Number.isInteger(data.index) && Number.isInteger(data.slideNo)) {
+            var slide = document.getElementById('slide' + data.slideNo);
+            if (!slide) return;
+            var allEls = Array.from(slide.querySelectorAll('*'));
+            var target = allEls[data.index];
+            applySpotlight(target);
+          }
+          if (data.type === 'penStart') {
+            penOvCtx.beginPath();
+            penOvCtx.moveTo(data.x / 1920 * penOverlay.width, data.y / 1080 * penOverlay.height);
+          }
+          if (data.type === 'penMove') {
+            penOvCtx.lineTo(data.x / 1920 * penOverlay.width, data.y / 1080 * penOverlay.height);
+            penOvCtx.stroke();
+          }
+          if (data.type === 'penClear') {
+            penOvCtx.clearRect(0, 0, penOverlay.width, penOverlay.height);
+          }
+        };
+      }
+
+      function clamp(n){ return Math.min(total, Math.max(1, Math.floor(n))); }
+      function secIdx(n){
+        var idx=0;
+        for(var i=0;i<sectionStarts.length;i++) if(n>=sectionStarts[i]) idx=i;
+        return idx;
+      }
+
+      function goToSlide(n, hash, broadcast){
+        if(broadcast === undefined) broadcast = true;
+        var t = clamp(n);
+        var old = document.getElementById('slide'+cur);
+        var next = document.getElementById('slide'+t);
+        if(!next) return;
+        if(old) old.classList.remove('active');
+        next.classList.add('active');
+        cur = t;
+        penOvCtx.clearRect(0, 0, penOverlay.width, penOverlay.height);
+        counter.textContent = cur + ' / ' + total;
+        bar.style.width = ((cur-1)/(total-1)*100).toFixed(2)+'%';
+        chips.forEach(function(c,i){ c.classList.toggle('active', i===secIdx(cur)); });
+        if(hash) history.replaceState(null,'','#'+cur);
+        if(broadcast && bc) bc.postMessage({ type: 'slideChange', slide: cur });
+      }
+
+      function findSpotlightTarget(el) {
+        if (!el) return null;
+        var box = el.closest('.card, .highlight-box, article, .flow-item, .step, .puzzle-piece, .stat-card, .price-tag');
+        if (box && !box.classList.contains('slide')) return box;
+        return el.closest('.slide-title, .slide-subtitle, .section-divider-title, p, h2, h3, li, code') || el;
+      }
+      function applySpotlight(target) {
+        if (!target || target.classList.contains('slide')) return;
+        target.classList.remove('spotlight');
+        void target.offsetWidth;
+        target.classList.add('spotlight');
+        target.addEventListener('animationend', function() { target.classList.remove('spotlight'); }, { once: true });
+      }
+
+      document.querySelector('.slides-wrap').addEventListener('click', function(e) {
+        var target = findSpotlightTarget(e.target);
+        if (!target || target.classList.contains('slide')) return;
+        applySpotlight(target);
+        var slide = document.getElementById('slide' + cur);
+        if (slide && bc) {
+          var allEls = Array.from(slide.querySelectorAll('*'));
+          bc.postMessage({ type: 'elementHighlight', slideNo: cur, index: allEls.indexOf(target) });
+        }
+      });
+
+      window.addEventListener('message', function(event) {
+        var data = event.data || {};
+        if (data.type === 'spotlightClick') {
+          var el = document.elementFromPoint(data.x, data.y);
+          var target = findSpotlightTarget(el);
+          if (target && !target.classList.contains('slide')) applySpotlight(target);
+        }
+        if (data.type === 'slideChange' && data.slide !== cur) goToSlide(data.slide, true, false);
+      });
+
+      document.getElementById('prevBtn').addEventListener('click', function(){ goToSlide(cur-1,true); });
+      document.getElementById('nextBtn').addEventListener('click', function(){ goToSlide(cur+1,true); });
+      chips.forEach(function(c){ c.addEventListener('click', function(){ goToSlide(+c.dataset.slide,true); }); });
+
+      document.addEventListener('keydown', function(e){
+        if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){ e.preventDefault(); goToSlide(cur+1,true); }
+        else if(e.key==='ArrowLeft'){ e.preventDefault(); goToSlide(cur-1,true); }
+      });
+
+      window.addEventListener('hashchange', function(){
+        var h = parseInt(location.hash.replace('#',''),10);
+        if(h && h!==cur) goToSlide(h, false, false);
+      });
+
+      var h = parseInt(location.hash.replace('#',''),10);
+      goToSlide(h||1, true, false);
+    })();
+  </script>
+</body>
+</html>

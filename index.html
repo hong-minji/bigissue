@@ -2,7 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>빅이슈코리아 후원 모금</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
@@ -269,13 +272,85 @@
       .cover-magazine { width: 260px; right: 60px; }
       .stat-number { font-size: 58px; }
     }
+    /* Tablet */
     @media (max-width: 980px) {
-      .slide { padding: 40px 24px 70px; }
-      .grid--2, .grid--3, .grid--4, .steps { grid-template-columns: 1fr; }
-      .cover-title { font-size: 44px; }
-      .slide-title { font-size: 34px; }
-      .sections-bar { justify-content: flex-start; overflow-x: auto; padding: 8px; }
+      .slides-wrap { padding-top: 54px; padding-bottom: 64px; }
+      .slide { padding: 32px 28px 60px; gap: 20px; }
+      .slide.active { gap: 20px; }
+      .grid--2, .grid--3, .grid--4, .steps { grid-template-columns: 1fr; gap: 14px; }
+      .cover-title { font-size: 42px; line-height: 1.1; }
+      .cover-subtitle { font-size: 22px; }
+      .cover-presenter { font-size: 16px; }
+      .slide-title { font-size: 30px; }
+      .slide-subtitle { font-size: 17px; }
+      .sections-bar { justify-content: flex-start; overflow-x: auto; padding: 8px 12px; gap: 6px; -webkit-overflow-scrolling: touch; }
+      .sections-bar::-webkit-scrollbar { display: none; }
+      .section-chip { font-size: 12px; padding: 6px 12px; flex-shrink: 0; }
       .cover-magazine, .cover-hero { display: none; }
+      .section-number { font-size: 72px; }
+      .section-divider-title { font-size: 36px; }
+      .section-divider-desc { font-size: 16px; padding: 0 12px; }
+      .demo-emoji { font-size: 72px; }
+      .demo-title { font-size: 34px; }
+      .demo-desc { font-size: 18px; padding: 0 12px; }
+      .stat-card { padding: 24px 18px; }
+      .stat-number { font-size: 48px; }
+      .stat-unit { font-size: 18px; }
+      .stat-label { font-size: 15px; margin-top: 10px; }
+      .card { padding: 20px; border-radius: 14px; }
+      .card-title { font-size: 19px; }
+      .card-desc { font-size: 14px; line-height: 1.55; }
+      .highlight-box { padding: 18px 20px; border-radius: 14px; }
+      .highlight-box .text { font-size: 16px; line-height: 1.55; }
+      .list li { font-size: 16px; line-height: 1.55; }
+      .step { padding: 18px; border-radius: 14px; }
+      .step-title { font-size: 18px; }
+      .step-desc { font-size: 14px; line-height: 1.55; }
+      .flow { flex-direction: column; }
+      .flow-arrow { transform: rotate(90deg); padding: 4px 0; font-size: 24px; }
+      .flow-item { min-width: 0; padding: 14px; }
+      .flow-label { font-size: 17px; }
+      .puzzle-row { gap: 10px; justify-content: center; }
+      .puzzle-piece { padding: 12px 14px; font-size: 16px; }
+      .puzzle-plus, .puzzle-eq { font-size: 22px; }
+      .price-tag { padding: 16px 18px; flex: 1 1 130px; }
+      .price-tag .num { font-size: 36px; }
+      .price-tag .lbl { font-size: 12px; }
+      .kicker { font-size: 11px; padding: 5px 11px; }
+      .nav-btn { width: 44px; height: 44px; font-size: 22px; }
+      .slide-counter { font-size: 14px; padding: 7px 14px; min-width: 84px; }
+      .bottom-controls { bottom: max(10px, env(safe-area-inset-bottom)); gap: 12px; }
+    }
+
+    /* Phone */
+    @media (max-width: 640px) {
+      html, body { overflow: hidden; }
+      .slide { padding: 24px 18px 56px; }
+      .cover-title { font-size: 34px; }
+      .cover-subtitle { font-size: 19px; }
+      .slide-title { font-size: 26px; }
+      .slide-subtitle { font-size: 15px; }
+      .section-number { font-size: 60px; }
+      .section-divider-title { font-size: 30px; }
+      .section-divider-desc { font-size: 14px; }
+      .demo-title { font-size: 28px; }
+      .demo-desc { font-size: 15px; }
+      .stat-number { font-size: 42px; }
+      .stat-card { padding: 20px 16px; }
+      .card-title { font-size: 17px; }
+      .card-desc { font-size: 13px; }
+      .puzzle-piece, .price-tag { width: 100%; }
+      .price-tag .num { font-size: 32px; }
+    }
+
+    /* Landscape phone — make sure key things fit */
+    @media (max-height: 480px) and (orientation: landscape) {
+      .slides-wrap { padding-top: 46px; padding-bottom: 54px; }
+      .slide { padding: 18px 32px 42px; gap: 12px; }
+      .cover-title { font-size: 32px; }
+      .slide-title { font-size: 22px; }
+      .section-number { font-size: 48px; }
+      .section-divider-title { font-size: 24px; }
     }
   </style>
 </head>
@@ -650,6 +725,27 @@
         if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){ e.preventDefault(); goToSlide(cur+1,true); }
         else if(e.key==='ArrowLeft'){ e.preventDefault(); goToSlide(cur-1,true); }
       });
+
+      // Touch swipe (mobile)
+      var touchStartX = 0, touchStartY = 0, touchStartT = 0;
+      var slidesWrap = document.querySelector('.slides-wrap');
+      slidesWrap.addEventListener('touchstart', function(e){
+        var t = e.changedTouches[0];
+        touchStartX = t.clientX; touchStartY = t.clientY; touchStartT = Date.now();
+      }, { passive: true });
+      slidesWrap.addEventListener('touchend', function(e){
+        var t = e.changedTouches[0];
+        var dx = t.clientX - touchStartX;
+        var dy = t.clientY - touchStartY;
+        var dt = Date.now() - touchStartT;
+        if (dt > 600) return;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        if (dx < 0) goToSlide(cur+1, true);
+        else goToSlide(cur-1, true);
+      }, { passive: true });
+
+      // Lock pinch-zoom double-tap on iOS
+      document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
 
       window.addEventListener('hashchange', function(){
         var h = parseInt(location.hash.replace('#',''),10);
